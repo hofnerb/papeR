@@ -294,21 +294,12 @@ prettify.summarize.numeric <- function(object,
     } else {
         start <- 2
     }
-    if (any(grepl("blank_", names(tab)))) {
-        idx <- grep("blank_", names(tab))
-        if (length(idx) == 1) {
-            rules <- paste("  \\cmidrule{", start, "-", idx - 1, "}  ",
-                           "\\cmidrule{", idx + 1, "-", length(names(tab)), "}\n",
-                           sep = "")
-        } else {
-            rules <- paste("  \\cmidrule{", start, "-", idx[1] - 1, "}  ",
-                           "\\cmidrule{", idx[1] + 1, "-", idx[2] - 1, "} ",
-                           "\\cmidrule{", idx[2] + 1, "-", length(names(tab)), "}\n",
-                           sep = "")
-        }
-    } else {
-        rules <- paste("  \\cmidrule{", start, "-", length(names(tab)), "}\n",
-                       sep = "")
+    idx <- c(start - 1, grep("blank_", names(tab)), length(names(tab)) + 1)
+    rules <- "  "
+    for (i in seq_len(length(idx) - 1)) {
+        sep_rule <- if (i == length(idx) - 1) "\n" else if (i == 1) "  " else " "
+        rules <- paste0(rules, "\\cmidrule{", idx[i] + 1, "-", idx[i + 1] - 1,
+                        "}", sep_rule)
     }
 
     align <- paste("ll",

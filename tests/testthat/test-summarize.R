@@ -180,6 +180,28 @@ test_that("xtable works for summarize_factor with groups", {
                         "& \\\\multicolumn\\{2\\}\\{c\\}\\{Sex: Female\\}.*"))
 })
 
+test_that("xtable works for summarize_numeric with groups", {
+    grouped <- summarize(Orthodont, type = "numeric", group = "Sex")
+    expect_output(print(xtable(grouped)),
+                  paste0(".*\\\\cmidrule\\{4-4\\}\\s+\\\\cmidrule\\{6-7\\}\\s+",
+                         "\\\\cmidrule\\{9-13\\}\\s+\\\\cmidrule\\{15-15\\}\n.*"))
+
+    grouped_no_q <- summarize(Orthodont, type = "numeric", group = "Sex",
+                              quantiles = FALSE)
+    expect_output(print(xtable(grouped_no_q)),
+                  ".*\\\\cmidrule\\{4-4\\}\\s+\\\\cmidrule\\{6-7\\}\\s+\\\\cmidrule\\{9-9\\}\n.*")
+
+    grouped_only_q <- summarize(Orthodont, type = "numeric", group = "Sex",
+                                count = FALSE, mean_sd = FALSE)
+    expect_output(print(xtable(grouped_only_q)),
+                  ".*\\\\cmidrule\\{4-8\\}\\s+\\\\cmidrule\\{10-10\\}\n.*")
+
+    grouped_no_test <- summarize(Orthodont, type = "numeric", group = "Sex",
+                                 test = FALSE)
+    expect_output(print(xtable(grouped_no_test)),
+                  ".*\\\\cmidrule\\{4-4\\}\\s+\\\\cmidrule\\{6-7\\}\\s+\\\\cmidrule\\{9-13\\}\n.*")
+})
+
 test_that("include.rownames is ignored", {
     tab <- summarize(Orthodont, type = "numeric")
     expect_output(print(xtable(tab), include.rownames = FALSE),
